@@ -54,27 +54,3 @@ def get_streaming_services(tmdb_id: int, region: str = "US"):
 
     #returns a list of all the providers that are considered to have a flatrate(subscribed to that service)
     return [item["provider_name"] for item in services]
-
-
-
-
-
-
-# def search_movie(title: str):
-#     """Searches for a movie title and returns the first matching movie's ID."""
-#     url = "https://api.themoviedb.org/3/search/movie"
-#     params = {"query": title}
-#     if not ACCESS_TOKEN and API_KEY:
-#         params["api_key"] = API_KEY
-    
-#     response = httpx.get(url, headers=headers, params=params)
-#     response.raise_for_status()
-#     results = response.json().get("results", [])
-    
-#     if not results:
-#         print(f"No results found for '{title}'")
-#         return None
-        
-#     first_movie = results[0]
-#     print(f"Found: {first_movie['title']} ({first_movie.get('release_date', 'N/A')[:4]}) - ID: {first_movie['id']}")
-#     return first_movie["id"]

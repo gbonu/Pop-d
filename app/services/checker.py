@@ -6,6 +6,8 @@ from app.models import Watchlist, Settings, MovieStatus
 from app.services.tmdb import get_streaming_services
 from app.services.notifier import notify
 
+
+# Checks which movies are available, returns those movies, and simultaneously updates those movies as available in the database 
 def check_watchlist(db: Session):
     settings = db.query(Settings).first()
 
