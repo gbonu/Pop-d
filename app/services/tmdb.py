@@ -1,3 +1,5 @@
+# Purpose: Sets up the TMDB API functions to search for movies and find what streaming services they're on
+
 import os
 import httpx
 from dotenv import load_dotenv; load_dotenv()

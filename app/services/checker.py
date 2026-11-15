@@ -1,3 +1,6 @@
+# Purpose: checks which movies in the database are available for streaming and where
+
+
 from sqlalchemy.orm import Session
 from app.models import Watchlist, Settings, MovieStatus
 from app.services.tmdb import get_streaming_services

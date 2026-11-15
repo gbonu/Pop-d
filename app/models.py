@@ -1,3 +1,5 @@
+# Purpose: Sets up the formatting of the database
+
 from datetime import datetime, timezone
 from sqlalchemy import JSON, Column, Integer, String, DateTime, Text, Enum as SQLEnum
 from .database import Base
