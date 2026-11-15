@@ -39,9 +39,15 @@ class SettingsResponse(BaseModel):
     notification_target : Optional[str] = None
     model_config = ConfigDict(from_attributes=True)
 
+# Movie Schema: formatting so movie will be returned with the associated services as well
+class Movie(BaseModel):
+    title: str
+    services: List[str]
 
 # Summary Schema: immediate check on a searched for movie
 class CheckResponse(BaseModel):
     checked: int
     found: int  
-    available_movies: List[str]
+    available_movies: List[Movie]
+
+

@@ -44,7 +44,10 @@ def check_watchlist(db: Session):
             #letting ther user know that it's been found 
             notify(movie.title, matched, target=target)
 
-            matches.append(movie.title)
+            matches.append({
+                "title": movie.title,
+                "services": matched
+            })
 
     db.commit()
     return {
