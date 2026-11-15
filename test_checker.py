@@ -1,7 +1,9 @@
 from app.database import SessionLocal, engine, Base
 from app.models import Watchlist, Settings, MovieStatus
+from fastapi import HTTPException 
 from app.services.tmdb import search_movie
 from app.services.checker import check_watchlist
+from app.services.watchlist import add_movie_to_watchlist
 
 def test():
     db = SessionLocal()
@@ -16,7 +18,8 @@ def test():
             release_year = movie_1["release_year"],
             status = MovieStatus.PENDING
         )
-        db.add(item_1)
+        #db.add_movie(item_1)
+        add_movie_to_watchlist(db, "fight club")
 
         movie_2 = search_movie("The Secret Life of Walter Mitty")
         item_2 = Watchlist(
@@ -25,9 +28,11 @@ def test():
             release_year = movie_2["release_year"],
             status = MovieStatus.PENDING
         )
-        db.add(item_2)
+        #db.add(item_2)
 
-        db.commit()
+        add_movie_to_watchlist(db, "the secret life of walter mitty")
+
+        #db.commit()
 
         print("Initial watchlist added:")
         for m in db.query(Watchlist).all():
@@ -47,4 +52,8 @@ def test():
 
 
 if __name__ == "__main__":
-    test()
+    try:
+        test()
+    except HTTPException:
+        print("expected")
+    
