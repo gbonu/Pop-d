@@ -3,7 +3,7 @@
 from typing import List
 from fastapi import FastAPI, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-  
+from fastapi.staticfiles import StaticFiles
 from app.database import engine, Base, get_db
 from app.models import Watchlist, Settings
 from app.schemas import (
@@ -78,3 +78,6 @@ def update_settings(updates: SettingsUpdate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(settings)
     return settings
+
+
+app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend")
