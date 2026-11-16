@@ -1,6 +1,6 @@
 :root {
-  --bg-primary: #f7fbf878;
-  --bg-card: #1e293b;
+  --bg-primary: #043515e0;
+  --bg-card: #1e2d3b;
   --bg-input: #334155;
   --text-main: #f8fafc;
   --text-muted: #94a3b8;
@@ -96,7 +96,6 @@ body {
 
 .btn-outline {
   background: transparent;
-  border: 1px solid var(--border-color);
   color: var(--text-main);
 }
 .btn-outline:hover {
@@ -232,9 +231,13 @@ body {
   margin-bottom: 18px;
 }
 
+.watchlist-header .btn {
+  margin-left: auto;
+}
+
 .watchlist-header h2 {
   font-size: 1.4rem;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .badge {

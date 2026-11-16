@@ -67,3 +67,23 @@ async function fetchMovies() {
 async function loadSettings() {
     
 }
+
+// intercepts event so that the api is called instead of the whole page getting reloaded
+addMovieForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const movie = movieTitleInput.value.trim();
+    try{
+        const response = await fetch("/movies", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title: movie }) 
+        }); 
+
+        //const data = await res.json();
+    }
+    catch (err) {
+        console.error("Error loading movies:", err);
+        moviesGrid.innerHTML = `<p class="empty-state">Failed to load movies.</p>`;
+    } 
+})
