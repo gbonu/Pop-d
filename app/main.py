@@ -32,9 +32,10 @@ def get_movies(db: Session = Depends(get_db)):
     return db.query(Watchlist).all()
 
 # DELETE /movies/{movie_id} : Remove a movie from your watchlist
-@app.delete("movies/{movie_id}")
-def delete_movie(id: int, db: Session = Depends(get_db)):
-    movie = db.query(Watchlist).filter(Watchlist.id == id).first()
+@app.delete("/movies/{movie_id}")
+def delete_movie(movie_id: int, db: Session = Depends(get_db)):
+    movie = db.query(Watchlist).filter(Watchlist.id == movie_id).first()
+    if not movie: raise HTTPException(status_code=404, detail="Movie not found")
     db.delete(movie)
     db.commit()
     return {"message": f"{movie.title} has been deleted from your watchlist!"}
@@ -50,6 +51,9 @@ def check_movies(db: Session = Depends(get_db)):
 # GET /settings : View your streaming subscriptions & region
 @app.get("/settings", response_model= SettingsUpdate)
 def get_settings(db: Session = Depends(get_db)):
+    # nonexistant settings should never be the case, but this is needed for testing                  
+    if not db.query(Settings).first():                                                 
+            raise HTTPException(status_code=404, detail="Settings not configured yet")
     return db.query(Settings).first()
 
 
@@ -57,6 +61,13 @@ def get_settings(db: Session = Depends(get_db)):
 @app.put("/settings", response_model=SettingsResponse)
 def update_settings(updates: SettingsUpdate, db: Session = Depends(get_db)):
     settings = db.query(Settings).first()
+
+    # creates settings if none exists yet. This shouldn't be needed because settings will 
+    # eventually be set on onboarding. However, it's needed during testing                     
+    if not settings:                                                 
+        settings = Settings()                                        
+        db.add(settings)
+
     if updates.region is not None:
         settings.region = updates.region
     if updates.available_services is not None:

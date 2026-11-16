@@ -25,7 +25,7 @@ def check_watchlist(db: Session):
 
     #returns early if there aren't any pending movies
     if not pending_movies:                                                                                 
-        return {"message": "No pending movies to check", "checked": 0, "found": 0} 
+        return {"message": "No pending movies to check", "checked": 0, "found": 0, "available_movies": []} 
 
     #array of movies that have matches
     matches = []
