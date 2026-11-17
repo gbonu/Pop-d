@@ -5,12 +5,62 @@ const addMovieForm = document.getElementById("add-movie-form");
 const movieTitleInput = document.getElementById("movie-title-input");
 const feedbackMessage = document.getElementById("feedback-message");
 const checkBtn = document.getElementById("check-btn");
+
+//all the elements needed for the settings section
+const settingsToggleBtn = document.getElementById("settings-toggle-btn");
+const settingsSection = document.getElementById("settings-section");
+const closeSettingsBtn = document.getElementById("close-settings-btn");
+const saveSettingsBtn = document.getElementById("save-settings-btn"); 
+const regionSelect = document.getElementById("region-select");
+const settingsFeedback = document.getElementById("settings-feedback");
   
 // Load movies when the page opens
 document.addEventListener("DOMContentLoaded", () => {
   fetchMovies();
-  loadSettings();
+  //loadSettings();
 });
+
+
+// defines what happens when settings is clicked 
+settingsToggleBtn.addEventListener("click", async() => {
+    loadSettings();
+    settingsSection.classList.toggle("hidden");
+})
+
+closeSettingsBtn.addEventListener("click", () => {
+            settingsSection.classList.add("hidden");
+});
+
+async function loadSettings(){
+   try{
+        const response = await fetch("/settings", {
+            method: "GET"
+        });
+
+        const settings = await response.json();
+       
+        //update the labels
+        regionSelect.value = settings["region"]
+
+        //regionSelect.value = settings["available_services"]
+        //watchlistCount.textContent = `${movies.length} movies`; 
+        
+    }
+    catch(error){
+        console.error("Error loading movies:", error);
+        moviesGrid.innerHTML = `<p class="empty-state">Failed to load movies.</p>`;
+    }
+}
+
+// to-do :  
+// 1. when i save preferences, immediately close the settings section
+// it should also update the settings using put.
+// 2. the checkboxes of the different services needs to be sourced and updated
+// 2. when I change preferences, the movies should be rechecked based on the updated preferences,
+// even if they're considered available already because they mioght not be anymore
+// I can do this by adding a field to the api which decides whether or not the check is after a setting change
+
+
 
 
 // using the GET /movies
@@ -71,12 +121,6 @@ async function fetchMovies() {
 }
 
 
-
-//use GET /settings 
-async function loadSettings() {
-    
-}
-
 async function deleteMovie(movie_id){
     try{
         const response = await fetch(`/movies/${movie_id}`, {
@@ -113,7 +157,7 @@ addMovieForm.addEventListener("submit", async (e) => {
 })
 
 // intercepts button click for checking the movies
-checkBtn.addEventListener("click", async (e) => {
+checkBtn.addEventListener("click", async () => {
     try{
         const response = await fetch("/check", {
             method: "POST",
