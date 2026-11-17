@@ -43,14 +43,10 @@ async function fetchMovies() {
                   <h3 class="movie-title">${movie.title}</h3> 
                   <p class="movie-year">${movie.release_year || "Unknown Year"}</p>
                 </div>
-                <button class="btn-delete"
-                onclick="deleteMovie(${movie.id})" title="Delete 
-                movie">&times;</button> 
+                <button class="btn-delete" onclick="deleteMovie(${movie.id})" title="Delete movie">&times;</button> 
               </div>
               <div class="card-bottom"> 
-                <span class="status-badge
-                ${statusClass}">${statusLabel}</span>
-                ${servicesHtml} 
+                <span class="status-badge ${statusClass}">${statusLabel} </span> ${servicesHtml} 
               </div>
             </div>
           `;
@@ -68,6 +64,20 @@ async function loadSettings() {
     
 }
 
+async function deleteMovie(movie_id){
+    try{
+        const response = await fetch(`/movies/${movie_id}`, {
+            method: "DELETE"
+        }); 
+
+        await fetchMovies();
+    }
+    catch(error){
+        console.error("Error loading movies:", error);
+        moviesGrid.innerHTML = `<p class="empty-state">Failed to load movies.</p>`;
+    }
+}
+
 // intercepts movie search that the api is called instead of the whole page getting reloaded
 addMovieForm.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -80,7 +90,8 @@ addMovieForm.addEventListener("submit", async (e) => {
             body: JSON.stringify({ title: movie }) 
         }); 
 
-        //to-do: pending state and immediate render of the movie
+        await fetchMovies();
+        //to-do: pending state 
     }
     catch (error) {
         console.error("Error loading movies:", error);
@@ -96,10 +107,12 @@ checkBtn.addEventListener("click", async (e) => {
             headers: { "Content-Type": "application/json" },
         }); 
         
-        //to-do: pending state and immediate render of the movie
+        await fetchMovies();
+        //to-do: pending state
     }
     catch(error){
         console.error("Error checking movies:", error);
         moviesGrid.innerHTML = `<p class="empty-state">Failed to load movies.</p>`;
     }
 })
+
