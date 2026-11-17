@@ -68,7 +68,7 @@ async function loadSettings() {
     
 }
 
-// intercepts event so that the api is called instead of the whole page getting reloaded
+// intercepts movie search that the api is called instead of the whole page getting reloaded
 addMovieForm.addEventListener("submit", async (e) => {
     e.preventDefault();
 
@@ -80,10 +80,26 @@ addMovieForm.addEventListener("submit", async (e) => {
             body: JSON.stringify({ title: movie }) 
         }); 
 
-        //const data = await res.json();
+        //to-do: pending state and immediate render of the movie
     }
-    catch (err) {
-        console.error("Error loading movies:", err);
+    catch (error) {
+        console.error("Error loading movies:", error);
         moviesGrid.innerHTML = `<p class="empty-state">Failed to load movies.</p>`;
     } 
+})
+
+// intercepts button click for checking the movies
+checkBtn.addEventListener("click", async (e) => {
+    try{
+        const response = await fetch("/check", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+        }); 
+        
+        //to-do: pending state and immediate render of the movie
+    }
+    catch(error){
+        console.error("Error checking movies:", error);
+        moviesGrid.innerHTML = `<p class="empty-state">Failed to load movies.</p>`;
+    }
 })
