@@ -12,6 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
   loadSettings();
 });
 
+
 // using the GET /movies
 async function fetchMovies() {
     try{
@@ -22,6 +23,15 @@ async function fetchMovies() {
           moviesGrid.innerHTML = `<p class="empty-state">Your watchlist is empty. Add a movie above!</p>`; 
           return;
         }
+
+        //updates the number of movies in the watchlist
+        if(movies.length > 1){
+            watchlistCount.textContent = `${movies.length} movies`;
+        }
+        else{
+            watchlistCount.textContent = `${movies.length} movie`;
+        }
+
 
         // making a card for each movie
         moviesGrid.innerHTML = movies.map(movie => { 
@@ -35,7 +45,8 @@ async function fetchMovies() {
             ? `<div class="services-list">${movie.streaming_service.map(s => `<span class="service-pill">${s}</span>`).join("")}</div>`
             : `<span class="movie-year">Not streaming on your services 
             yet</span>`; 
-  
+            
+        
           return `
             <div class="movie-card"> 
               <div class="card-top">
@@ -58,6 +69,8 @@ async function fetchMovies() {
         moviesGrid.innerHTML = `<p class="empty-state">Failed to load movies.</p>`;
     }
 }
+
+
 
 //use GET /settings 
 async function loadSettings() {
