@@ -27,9 +27,14 @@ settingsToggleBtn.addEventListener("click", async() => {
     settingsSection.classList.toggle("hidden");
 })
 
+
+async function closeSettings(){
+    settingsSection.classList.add("hidden");
+}
+
 closeSettingsBtn.addEventListener("click", () => {
-            settingsSection.classList.add("hidden");
-});
+    closeSettings();
+ });
 
 async function loadSettings(){
    try{
@@ -42,8 +47,12 @@ async function loadSettings(){
         //update the labels
         regionSelect.value = settings["region"]
 
-        //regionSelect.value = settings["available_services"]
-        //watchlistCount.textContent = `${movies.length} movies`; 
+        const checkboxes = document.querySelectorAll("#services-checkboxes input");
+        
+        // turns checkbox on or off based on the service
+        checkboxes.forEach(box => {
+            box.checked = settings.available_services.includes(box.value);
+        })
         
     }
     catch(error){
@@ -52,15 +61,48 @@ async function loadSettings(){
     }
 }
 
+
+saveSettingsBtn.addEventListener("click", async (e) => {
+    const checkboxes = document.querySelectorAll("#services-checkboxes input");
+    const services = Array.from(checkboxes).filter(el => el.checked).map(el => el.value);
+    
+
+    newSettings = {
+        region: regionSelect.value,
+        available_services: services
+    }
+    //to-do: add the notification_target option in settings
+
+    try{
+        const response = await fetch("/settings", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(newSettings)
+        }); 
+
+        // close the settings when it's done
+        closeSettings();
+
+        //to-do: check the mopvies again once the settings are updated
+    }
+    catch (error) {
+        console.error("Error loading movies:", error);
+        moviesGrid.innerHTML = `<p class="empty-state">Failed to load movies.</p>`;
+    }
+    
+ });
+
 // to-do :  
-// 1. when i save preferences, immediately close the settings section
-// it should also update the settings using put.
-// 2. the checkboxes of the different services needs to be sourced and updated
 // 2. when I change preferences, the movies should be rechecked based on the updated preferences,
 // even if they're considered available already because they mioght not be anymore
 // I can do this by adding a field to the api which decides whether or not the check is after a setting change
+// 3. type-ahead when you're searching for movies
 
 
+// done:
+//2. the checkboxes of the different services needs to be sourced and updated
+// 1. when i save preferences, immediately close the settings section
+// it should also update the settings using put.
 
 
 // using the GET /movies
@@ -134,6 +176,10 @@ async function deleteMovie(movie_id){
         moviesGrid.innerHTML = `<p class="empty-state">Failed to load movies.</p>`;
     }
 }
+
+
+
+
 
 // intercepts movie search that the api is called instead of the whole page getting reloaded
 addMovieForm.addEventListener("submit", async (e) => {
