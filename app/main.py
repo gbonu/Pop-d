@@ -44,8 +44,8 @@ def delete_movie(movie_id: int, db: Session = Depends(get_db)):
 
 # POST /check : Runs the availability checker and updates database
 @app.post("/check", response_model=CheckResponse)
-def check_movies(db: Session = Depends(get_db)):
-    return check_watchlist(db)
+def check_movies(after_setting_update: bool = False, db: Session = Depends(get_db)):
+    return check_watchlist(after_setting_update, db)
 
 
 # GET /settings : View your streaming subscriptions & region

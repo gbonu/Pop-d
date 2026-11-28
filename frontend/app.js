@@ -17,7 +17,6 @@ const settingsFeedback = document.getElementById("settings-feedback");
 // Load movies when the page opens
 document.addEventListener("DOMContentLoaded", () => {
   fetchMovies();
-  //loadSettings();
 });
 
 
@@ -80,10 +79,14 @@ saveSettingsBtn.addEventListener("click", async (e) => {
             body: JSON.stringify(newSettings)
         }); 
 
+        //re-check the movies now that settings have been updated. 
+        await fetch("/check?after_setting_update=true", { method: "POST" });         
+        await fetchMovies(); 
+        
         // close the settings when it's done
         closeSettings();
 
-        //to-do: check the mopvies again once the settings are updated
+          
     }
     catch (error) {
         console.error("Error loading movies:", error);
