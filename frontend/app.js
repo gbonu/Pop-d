@@ -82,7 +82,7 @@ saveSettingsBtn.addEventListener("click", async (e) => {
         //re-check the movies now that settings have been updated. 
         await fetch("/check?after_setting_update=true", { method: "POST" });         
         await fetchMovies(); 
-        
+
         // close the settings when it's done
         closeSettings();
 
@@ -96,16 +96,16 @@ saveSettingsBtn.addEventListener("click", async (e) => {
  });
 
 // to-do :  
-// 2. when I change preferences, the movies should be rechecked based on the updated preferences,
-// even if they're considered available already because they mioght not be anymore
-// I can do this by adding a field to the api which decides whether or not the check is after a setting change
 // 3. type-ahead when you're searching for movies
+// 4. Should automatically check when the movie is added at first, instead of the extra step
 
 
 // done:
 //2. the checkboxes of the different services needs to be sourced and updated
 // 1. when i save preferences, immediately close the settings section
 // it should also update the settings using put.
+// 2. when I change preferences, the movies should be rechecked based on the updated preferences,
+// even if they're considered available already because they mioght not be anymore
 
 
 // using the GET /movies
@@ -196,6 +196,7 @@ addMovieForm.addEventListener("submit", async (e) => {
             body: JSON.stringify({ title: movie }) 
         }); 
 
+        await checkMovies();
         await fetchMovies();
         //to-do: pending state 
     }
@@ -205,8 +206,7 @@ addMovieForm.addEventListener("submit", async (e) => {
     } 
 })
 
-// intercepts button click for checking the movies
-checkBtn.addEventListener("click", async () => {
+async function checkMovies(){
     try{
         const response = await fetch("/check", {
             method: "POST",
@@ -220,5 +220,10 @@ checkBtn.addEventListener("click", async () => {
         console.error("Error checking movies:", error);
         moviesGrid.innerHTML = `<p class="empty-state">Failed to load movies.</p>`;
     }
+}
+
+// intercepts button click for checking the movies
+checkBtn.addEventListener("click", async () => {
+    checkMovies();
 })
 
