@@ -97,7 +97,6 @@ saveSettingsBtn.addEventListener("click", async (e) => {
 
 // to-do :  
 // 3. type-ahead when you're searching for movies
-// 4. Should automatically check when the movie is added at first, instead of the extra step
 
 
 // done:
@@ -106,6 +105,7 @@ saveSettingsBtn.addEventListener("click", async (e) => {
 // it should also update the settings using put.
 // 2. when I change preferences, the movies should be rechecked based on the updated preferences,
 // even if they're considered available already because they mioght not be anymore
+// 4. Should automatically check when the movie is added at first, instead of the extra step
 
 
 // using the GET /movies
@@ -196,8 +196,10 @@ addMovieForm.addEventListener("submit", async (e) => {
             body: JSON.stringify({ title: movie }) 
         }); 
 
-        await checkMovies();
-        await fetchMovies();
+        if (response.ok) {
+            movieTitleInput.value = "";
+            await fetchMovies();
+        }
         //to-do: pending state 
     }
     catch (error) {

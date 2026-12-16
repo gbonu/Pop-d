@@ -7,18 +7,47 @@ from app.services.tmdb import get_streaming_services
 from app.services.notifier import notify
 
 
+DEFAULT_SERVICES = ["Netflix", "Prime Video", "Max", "Hulu", "Disney Plus"]
+
+
+def _get_checker_settings(db: Session):
+    """Fetch user region, normalized subscribed services set, and notification target."""
+    settings = db.query(Settings).first()
+    region = settings.region if settings and settings.region else "US"
+    user_streaming_services = (
+        settings.available_services
+        if settings and settings.available_services
+        else DEFAULT_SERVICES
+    )
+    user_services_set = {service.strip().lower() for service in user_streaming_services}
+    target = settings.notification_target if settings else None
+    return region, user_services_set, target
+
+
+def find_matching_services(
+    db: Session,
+    tmdb_id: int,
+    region: str | None = None,
+    user_services_set: set[str] | None = None,
+) -> list[str]:
+    """Return user-subscribed streaming services currently carrying the given TMDB movie."""
+    if region is None or user_services_set is None:
+        default_region, default_services_set, _ = _get_checker_settings(db)
+        if region is None:
+            region = default_region
+        if user_services_set is None:
+            user_services_set = default_services_set
+
+    available_services = get_streaming_services(tmdb_id, region)
+    return [
+        provider for provider in available_services
+        if provider.lower() in user_services_set
+    ]
+
+
 # Checks which movies are available, returns those movies, and simultaneously updates those movies as available in the database 
 def check_watchlist(after_setting_update, db: Session):
-    settings = db.query(Settings).first()
-
-
-    region = settings.region if settings else "US"
-
-    #creating a set of the services the user owns for faster cross-check later
-    user_streaming_services = settings.available_services if settings and settings.available_services else ["Netflix", "Prime Video", "Max", "Hulu", "Disney Plus"]
-    user_services_set = {services.strip().lower() for services in user_streaming_services}
-
-    target = settings.notification_target if settings else None
+    region, user_services_set, target = _get_checker_settings(db)
 
     # grabs all of the pending movies from the watchlist table
     # if the settings were just updated, a service might've been dropped and a movie
@@ -34,11 +63,12 @@ def check_watchlist(after_setting_update, db: Session):
     #array of movies that have matches
     matches = []
     for movie in pending_movies:
-        available_services = get_streaming_services(movie.tmdb_id, region)
-        matched = [
-            provider for provider in available_services 
-            if provider.lower() in user_services_set      
-        ]
+        matched = find_matching_services(
+            db,
+            movie.tmdb_id,
+            region=region,
+            user_services_set=user_services_set,
+        )
 
         #the movie is available on streaming services
         if matched:

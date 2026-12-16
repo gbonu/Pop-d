@@ -3,6 +3,7 @@
 from sqlalchemy.orm import Session
 from fastapi import HTTPException 
 from app.models import Watchlist, MovieStatus
+from app.services.checker import find_matching_services
 from app.services.tmdb import search_movie
 
 
@@ -18,11 +19,14 @@ def add_movie_to_watchlist(db: Session, title: str):
             detail=f"'{duplicate.title}' is already in your watchlist (Status: {duplicate.status.value})!"
         )
 
+    matched = find_matching_services(db, movie["tmdb_id"])
+
     new_movie = Watchlist(
         title = movie["title"],
         tmdb_id = movie["tmdb_id"],
         release_year = movie["release_year"],
-        status = MovieStatus.PENDING
+        status = MovieStatus.AVAILABLE if matched else MovieStatus.PENDING,
+        streaming_service = matched
     )
 
     db.add(new_movie)
