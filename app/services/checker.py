@@ -4,7 +4,7 @@
 from sqlalchemy.orm import Session
 from app.models import Watchlist, Settings, MovieStatus
 from app.services.tmdb import get_streaming_services
-from app.services.notifier import notify
+from app.services.notifier import notify, batch_notify
 
 
 DEFAULT_SERVICES = ["Netflix", "Prime Video", "Max", "Hulu", "Disney Plus"]
@@ -46,7 +46,7 @@ def find_matching_services(
 
 
 # Checks which movies are available, returns those movies, and simultaneously updates those movies as available in the database 
-def check_watchlist(after_setting_update, db: Session):
+def check_watchlist(after_setting_update, db: Session, send_notification: bool = False):
     region, user_services_set, target = _get_checker_settings(db)
 
     # grabs all of the pending movies from the watchlist table
@@ -75,9 +75,6 @@ def check_watchlist(after_setting_update, db: Session):
             movie.status = MovieStatus.AVAILABLE
             movie.streaming_service = matched
 
-            #letting ther user know that it's been found 
-            notify(movie.title, matched, target=target)
-
             matches.append({
                 "title": movie.title,
                 "services": matched
@@ -87,6 +84,8 @@ def check_watchlist(after_setting_update, db: Session):
             movie.streaming_service = []
 
     db.commit()
+    if send_notification and matches:
+        batch_notify(matches, target=target)
     return {
         "checked" : len(pending_movies),
         "found" : len(matches),
