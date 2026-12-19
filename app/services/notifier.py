@@ -39,18 +39,11 @@ def batch_notify(movies: list[dict], target: str | None = None):
         print(error)
 
 
+#testing to see if batch_notify works and sends emails
+
 # if __name__ == "__main__":
-#     r = resend.Emails.SendParams({
-#         "from": "Pop'd <onboarding@resend.dev>",
-#         "to": "giridhar.bonu1@gmail.com",
-#         "subject": "Hello World",
-#         "html": "<p>Congrats on sending your <strong>first email</strong>!</p>"
-#     })
-#     try:
-#         email = resend.Emails.send(r)
-#         print(email)
-#     except ResendError as error:
-#         print(error)
-
-
-    
+#     sample_movies = [
+#         {"title": "Inception", "services": ["Netflix", "Hulu"]},
+#         {"title": "The Secret Life of Walter Mitty", "services": ["Disney Plus"]},
+#     ]
+#     batch_notify(sample_movies)
