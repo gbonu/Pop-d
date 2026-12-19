@@ -17,7 +17,9 @@ def batch_notify(movies: list[dict], target: str | None = None):
     items_html = []
     for movie in movies:
         title = escape(movie["title"])
-        services = escape(", ".join(movie["services"]))
+        services = escape(", ".join(
+            s["name"] if isinstance(s, dict) else s for s in movie["services"]
+        ))        
         items_html.append(f"<li><strong>{title}</strong> — {services}</li>")
 
     html_body = (

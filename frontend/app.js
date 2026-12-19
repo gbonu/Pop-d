@@ -137,7 +137,17 @@ async function fetchMovies() {
           // Render streaming service badges if found
           const servicesHtml = movie.streaming_service &&         
           movie.streaming_service.length > 0 
-            ? `<div class="services-list">${movie.streaming_service.map(s => `<span class="service-pill">${s}</span>`).join("")}</div>`
+            ? `<div class="services-list">${movie.streaming_service.map(s => {
+                if (typeof s === "string" || !s.logo_url) {
+                  const label = typeof s === "string" ? s : s.name;
+                  return `<span class="service-pill">${label}</span>`;
+                }
+                return `
+                  <a class="service-link" href="${s.link || "#"}" target="_blank" rel="noopener noreferrer" title="${s.name}">
+                    <img class="service-logo" src="${s.logo_url}" alt="${s.name}" />
+                  </a>
+                `;
+              }).join("")}</div>`
             : `<span class="movie-year">Not streaming on your services 
             yet</span>`; 
             

@@ -1,7 +1,7 @@
 # Purpose: setting up schemas for the FastAPI endpoints
 
 from datetime import datetime
-from typing import Optional, List
+from typing import Any, Optional, List
 from pydantic import BaseModel, ConfigDict
 from app.models import MovieStatus
 
@@ -17,7 +17,7 @@ class MovieResponse(BaseModel):
     tmdb_id: int
     release_year: Optional[str] = None
     status: MovieStatus
-    streaming_service: Optional[List[str]] = []
+    streaming_service: Optional[List[Any]] = []
     created_at: Optional[datetime] = None
 
     # Allows Pydantic to read directly from SQLAlchemy database objects
@@ -42,7 +42,7 @@ class SettingsResponse(BaseModel):
 # Movie Schema: formatting so movie will be returned with the associated services as well
 class Movie(BaseModel):
     title: str
-    services: List[str]
+    services: List[Any]
 
 # Summary Schema: immediate check on a searched for movie
 class CheckResponse(BaseModel):

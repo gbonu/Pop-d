@@ -29,7 +29,7 @@ def find_matching_services(
     tmdb_id: int,
     region: str | None = None,
     user_services_set: set[str] | None = None,
-) -> list[str]:
+) -> list[dict]:
     """Return user-subscribed streaming services currently carrying the given TMDB movie."""
     if region is None or user_services_set is None:
         default_region, default_services_set, _ = _get_checker_settings(db)
@@ -41,7 +41,7 @@ def find_matching_services(
     available_services = get_streaming_services(tmdb_id, region)
     return [
         provider for provider in available_services
-        if provider.lower() in user_services_set
+        if provider["name"].lower() in user_services_set
     ]
 
 

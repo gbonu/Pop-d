@@ -6,6 +6,17 @@ from dotenv import load_dotenv; load_dotenv()
 
 TMDB_READ_ACCESS_TOKEN = os.getenv("TMDB_READ_ACCESS_TOKEN")
 TMDB_API_KEY = os.getenv("TMDB_API_KEY")
+TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p/w92" 
+
+SERVICE_URLS = {
+        "Netflix": "https://www.netflix.com",                                                                                              
+        "Amazon Prime Video": "https://www.amazon.com/gp/video/storefront",                                                                
+        "HBO Max": "https://www.max.com",                                                                                                  
+        "Hulu": "https://www.hulu.com",                                                                                                    
+        "Disney Plus": "https://www.disneyplus.com",                                                                                       
+        "Apple TV": "https://tv.apple.com",                                                                                                
+        "Paramount Plus": "https://www.paramountplus.com",                                                                                 
+} 
 
 headers = {                                                                                          
     "Authorization": f"Bearer {os.getenv('TMDB_READ_ACCESS_TOKEN')}",                                
@@ -51,6 +62,13 @@ def get_streaming_services(tmdb_id: int, region: str = "US"):
     results = data.get("results", {})
     region_results = results.get(region, {})
     services = region_results.get("flatrate", [])
-
-    #returns a list of all the providers that are considered to have a flatrate(subscribed to that service)
-    return [item["provider_name"] for item in services]
+    tmdb_watch_link = region_results.get("link")
+    
+    return[
+        {
+            "name": item["provider_name"],
+            "logo_url": f"{TMDB_IMAGE_BASE}{item['logo_path']}" if item.get("logo_path") else None,
+            "link": SERVICE_URLS.get(item["provider_name"], tmdb_watch_link),
+        }
+        for item in services
+    ]

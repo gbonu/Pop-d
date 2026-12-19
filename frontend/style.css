@@ -359,6 +359,22 @@ body {
   border-radius: var(--radius-sm);
 }
 
+.service-link {
+  display: inline-flex;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  transition: transform 0.15s ease;
+}
+.service-link:hover {
+  transform: scale(1.08);
+}
+
+.service-logo {
+  width: 32px;
+  height: 32px;
+  display: block;
+}
+
 .hidden {
   display: none !important;
 }
