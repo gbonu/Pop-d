@@ -8,10 +8,12 @@ from app.services.tmdb import search_movie
 
 
 def add_movie_to_watchlist(db: Session, title: str):
+    # looks up the movie on TMDB first
     movie = search_movie(title)
     if not movie:
         raise HTTPException(status_code=404, detail=f"Movie '{title}' not found on TMDB")
 
+    # avoids adding the same movie twice
     duplicate = db.query(Watchlist).filter(Watchlist.tmdb_id == movie["tmdb_id"]).first()
     if(duplicate):
         raise HTTPException(
@@ -19,6 +21,7 @@ def add_movie_to_watchlist(db: Session, title: str):
             detail=f"'{duplicate.title}' is already in your watchlist (Status: {duplicate.status.value})!"
         )
 
+    # checks right away if it's already streaming on the user's services
     matched = find_matching_services(db, movie["tmdb_id"])
 
     new_movie = Watchlist(

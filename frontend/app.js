@@ -35,6 +35,7 @@ closeSettingsBtn.addEventListener("click", () => {
     closeSettings();
  });
 
+// fetches saved settings and updates the form
 async function loadSettings(){
    try{
         const response = await fetch("/settings", {
@@ -61,6 +62,7 @@ async function loadSettings(){
 }
 
 
+// saves updated settings and re-checks the watchlist
 saveSettingsBtn.addEventListener("click", async (e) => {
     const checkboxes = document.querySelectorAll("#services-checkboxes input");
     const services = Array.from(checkboxes).filter(el => el.checked).map(el => el.value);
@@ -138,6 +140,7 @@ async function fetchMovies() {
           const servicesHtml = movie.streaming_service &&         
           movie.streaming_service.length > 0 
             ? `<div class="services-list">${movie.streaming_service.map(s => {
+                // renders clickable service logo if available, otherwise falls back to text pill
                 if (typeof s === "string" || !s.logo_url) {
                   const label = typeof s === "string" ? s : s.name;
                   return `<span class="service-pill">${label}</span>`;
@@ -176,6 +179,7 @@ async function fetchMovies() {
 }
 
 
+// deletes movie from db and refreshes the list
 async function deleteMovie(movie_id){
     try{
         const response = await fetch(`/movies/${movie_id}`, {
@@ -218,6 +222,7 @@ addMovieForm.addEventListener("submit", async (e) => {
     } 
 })
 
+// triggers a manual availability check without sending emails
 async function checkMovies(){
     try{
         const response = await fetch("/check", {

@@ -84,6 +84,7 @@ def check_watchlist(after_setting_update, db: Session, send_notification: bool =
             movie.streaming_service = []
 
     db.commit()
+    # only sends the batch email during automated checks when matches are found
     if send_notification and matches:
         batch_notify(matches, target=target)
     return {

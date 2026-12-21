@@ -12,8 +12,10 @@ def notify(movie_title: str, services: list[str], target: str = None):
     print(f"🍿 POP'D ALERT! {movie_title} is now streaming on: {services}!")
 
 def batch_notify(movies: list[dict], target: str | None = None):
+    # uses target from settings, or falls back to .env recipient
     recipient = target or target_email
 
+    # builds an html list of each newly available movie and its services
     items_html = []
     for movie in movies:
         title = escape(movie["title"])
@@ -34,6 +36,7 @@ def batch_notify(movies: list[dict], target: str | None = None):
         "html": html_body,
     }
 
+    # sends the batch email via Resend
     try:
         email = resend.Emails.send(params)
         print(email)

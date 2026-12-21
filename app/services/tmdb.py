@@ -8,6 +8,7 @@ TMDB_READ_ACCESS_TOKEN = os.getenv("TMDB_READ_ACCESS_TOKEN")
 TMDB_API_KEY = os.getenv("TMDB_API_KEY")
 TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p/w92" 
 
+# maps TMDB provider names to their websites
 SERVICE_URLS = {
         "Netflix": "https://www.netflix.com",                                                                                              
         "Amazon Prime Video": "https://www.amazon.com/gp/video/storefront",                                                                
@@ -60,10 +61,12 @@ def get_streaming_services(tmdb_id: int, region: str = "US"):
     response.raise_for_status()
     data = response.json()
     results = data.get("results", {})
+    # grabs subscription providers (when flatrate) and TMDB's watch link for the region
     region_results = results.get(region, {})
     services = region_results.get("flatrate", [])
     tmdb_watch_link = region_results.get("link")
     
+    # bundles provider name, logo url, and link for the frontend
     return[
         {
             "name": item["provider_name"],
